@@ -1,5 +1,5 @@
 import shutil
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .config import CFG
@@ -55,16 +55,22 @@ def main() -> int:
     }
 
     chart_payload = charts.build()
+    chart_roc_payload = charts.build_roc()
     chart_svgs = charts.to_svgs(chart_payload)
     chart_svgs_indiv = charts.to_individual_svgs(chart_payload)
+    chart_roc_svgs_indiv = charts.to_individual_roc_svgs(chart_roc_payload)
+
+    # End of previous day's close anchors the report date.
+    run_date = (date.today() - timedelta(days=1)).isoformat()
 
     ctx = {
-        "run_date": date.today().isoformat(),
+        "run_date": run_date,
         "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "gdp": g, "credit": cr, "inflation": inf, "liquidity": liq,
         "flows": fl, "sentiment": se, "screens": sc, "personal": personal,
         "chart_svgs": chart_svgs,
         "chart_svgs_indiv": chart_svgs_indiv,
+        "chart_roc_svgs_indiv": chart_roc_svgs_indiv,
         "ingest_log": fmt_log(
             ("gdp", g.get("log", {})),
             ("credit", cr.get("log", {})),

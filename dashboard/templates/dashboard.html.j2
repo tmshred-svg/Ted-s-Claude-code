@@ -21,14 +21,16 @@
   pre{background:#fafafa;border:1px solid #eee;padding:8px;font-size:11px;overflow:auto}
   .chart-wrap{position:relative;margin:8px 0 6px;background:#fff;border:1px solid #eee;border-radius:6px;padding:6px}
   .chart-wrap svg{width:100%;height:auto;display:block}
-  .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px;margin:6px 0 14px}
+  .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px;margin:6px 0 6px}
+  .chart-grid.roc{margin-top:0;margin-bottom:14px}
+  .chart-grid-label{font-size:11px;color:#555;margin:10px 0 2px;text-transform:uppercase;letter-spacing:.06em}
   .chart-mini{background:#fff;border:1px solid #eee;border-radius:4px;padding:3px}
   .chart-mini svg{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
 <h1>Daily Markets &amp; Macro Report</h1>
-<div class="meta">Generated {{ run_at }}. All values carry source &amp; as-of date. Missing values are shown verbatim, never imputed.</div>
+<div class="meta">As of end of previous session ({{ run_date }}). Charts show 1-year window. Rate of change shown as chart below each data series.</div>
 
 {% macro cellrow(c) -%}
 <tr>
@@ -37,11 +39,6 @@
   <td class="meta">{{ c.asof or '' }}</td>
   <td class="meta">{{ c.source or '' }}</td>
   <td class="meta">
-    {% if c.extra %}
-      {% for k,v in c.extra.items() %}
-        <span class="pill">{{ k }}: {% if v is none %}n/a{% elif v is number %}{{ '%+.4g' % v }}{% else %}{{ v }}{% endif %}</span>
-      {% endfor %}
-    {% endif %}
     {% if c.note %}<div>{{ c.note }}</div>{% endif %}
   </td>
 </tr>
@@ -49,15 +46,22 @@
 
 {% macro celltable(cells) -%}
 <table>
-  <thead><tr><th>Metric</th><th>Value</th><th>As of</th><th>Source</th><th>Detail / rate-of-change</th></tr></thead>
+  <thead><tr><th>Metric</th><th>Value</th><th>As of</th><th>Source</th><th>Notes</th></tr></thead>
   <tbody>{% for c in cells %}{{ cellrow(c) }}{% endfor %}</tbody>
 </table>
 {%- endmacro %}
 
 {% macro chartpanel(key) -%}
 {% if chart_svgs and chart_svgs[key] %}<div class="chart-wrap">{{ chart_svgs[key] | safe }}</div>{% endif %}
-{% if chart_svgs_indiv and chart_svgs_indiv[key] %}<div class="chart-grid">
+{% if chart_svgs_indiv and chart_svgs_indiv[key] %}
+<div class="chart-grid-label">Value — 1y</div>
+<div class="chart-grid">
 {% for item in chart_svgs_indiv[key] %}<div class="chart-mini">{{ item.svg | safe }}</div>{% endfor %}
+</div>{% endif %}
+{% if chart_roc_svgs_indiv and chart_roc_svgs_indiv[key] %}
+<div class="chart-grid-label">Rate of change — 1y</div>
+<div class="chart-grid roc">
+{% for item in chart_roc_svgs_indiv[key] %}<div class="chart-mini">{{ item.svg | safe }}</div>{% endfor %}
 </div>{% endif %}
 {%- endmacro %}
 
